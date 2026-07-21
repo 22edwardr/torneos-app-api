@@ -29,19 +29,19 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 //Add ServicesUtils
 builder.Services.AddTransient<RestApiConsumer>();
 //Add Services
-builder.Services.AddTransient<ICargueCompeticionService,CargueCompeticionService>();
-builder.Services.AddTransient<ICompeticionService,CompeticionService>();
-builder.Services.AddTransient<IJwtService,JwtService>();
-builder.Services.AddTransient<IPartidoCompeticionService,PartidoCompeticionService>();
-builder.Services.AddTransient<IUsuarioCompeticionService,UsuarioCompeticionService>();
-builder.Services.AddTransient<IUsuarioPartidoCompeticionPrediccionService,UsuarioPartidoCompeticionPrediccionService>();
+builder.Services.AddTransient<ICargueCompeticionService, CargueCompeticionService>();
+builder.Services.AddTransient<ICompeticionService, CompeticionService>();
+builder.Services.AddTransient<IJwtService, JwtService>();
+builder.Services.AddTransient<IPartidoCompeticionService, PartidoCompeticionService>();
+builder.Services.AddTransient<IUsuarioCompeticionService, UsuarioCompeticionService>();
+builder.Services.AddTransient<IUsuarioPartidoCompeticionPrediccionService, UsuarioPartidoCompeticionPrediccionService>();
 //Add Repositories
-builder.Services.AddTransient<IEquipoRepository,EquipoRepository>();
-builder.Services.AddTransient<ICompeticionRepository,CompeticionRepository>();
-builder.Services.AddTransient<IEquipoCompeticionRepository,EquipoCompeticionRepository>();
-builder.Services.AddTransient<IUsuarioCompeticionRepository,UsuarioCompeticionRepository>();
-builder.Services.AddTransient<IPartidoCompeticionRepository,PartidoCompeticionRepository>();
-builder.Services.AddTransient<IUsuarioPartidoCompeticionPrediccionRepository,UsuarioPartidoCompeticionPrediccionRepository>();
+builder.Services.AddTransient<IEquipoRepository, EquipoRepository>();
+builder.Services.AddTransient<ICompeticionRepository, CompeticionRepository>();
+builder.Services.AddTransient<IEquipoCompeticionRepository, EquipoCompeticionRepository>();
+builder.Services.AddTransient<IUsuarioCompeticionRepository, UsuarioCompeticionRepository>();
+builder.Services.AddTransient<IPartidoCompeticionRepository, PartidoCompeticionRepository>();
+builder.Services.AddTransient<IUsuarioPartidoCompeticionPrediccionRepository, UsuarioPartidoCompeticionPrediccionRepository>();
 
 //Add CORS
 builder.Services.AddCors(options =>
@@ -50,12 +50,14 @@ builder.Services.AddCors(options =>
     {
         policyBuilder.WithOrigins(builder.Configuration.GetSection("AllowedOrigins").Get<string[]>())
         .WithHeaders("Authorization", "origin", "accept", "content-type")
-        .WithMethods("GET", "POST", "PUT", "DELETE");
+        .WithMethods("GET", "POST", "PUT", "DELETE")
+        .AllowCredentials();
     });
 });
 
 //Add identity
-builder.Services.AddIdentity<Usuario, Rol>(options => {
+builder.Services.AddIdentity<Usuario, Rol>(options =>
+{
     options.Password.RequiredLength = 5;
     options.Password.RequireNonAlphanumeric = false;
     options.Password.RequireUppercase = false;
@@ -85,13 +87,25 @@ builder.Services.AddAuthentication(options =>
         ValidateIssuerSigningKey = true,
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]))
     };
+
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            if (context.Request.Cookies.TryGetValue("accessToken", out var token))
+            {
+                context.Token = token;
+            }
+            return Task.CompletedTask;
+        }
+    };
 });
 //Add authorization
 builder.Services.AddAuthorization(options => { });
 
 
 // Add services to the container.
-builder.Services.AddControllers( options =>
+builder.Services.AddControllers(options =>
 {
     var policy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
     options.Filters.Add(new AuthorizeFilter(policy));

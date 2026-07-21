@@ -71,6 +71,22 @@ public class CuentaController : ControllerUtils
 
             await _userManager.UpdateAsync(applicationUser);
 
+            Response.Cookies.Append("accessToken", authResponse.Token ?? "", new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Lax,
+                Expires = authResponse.ExpirationTime
+            });
+
+            Response.Cookies.Append("refreshToken", authResponse.RefreshToken ?? "", new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Lax,
+                Expires = authResponse.RefreshTokenExpiration
+            });
+
             return Ok(authResponse);
         }
         else
@@ -106,10 +122,26 @@ public class CuentaController : ControllerUtils
 
                 user.RefreshToken = authResponse.RefreshToken;
                 user.RefreshTokenExpiration = authResponse.RefreshTokenExpiration;
-                
+
                 authResponse.Id = user.Id;
 
                 await _userManager.UpdateAsync(user);
+
+                Response.Cookies.Append("accessToken", authResponse.Token ?? "", new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = true,
+                    SameSite = SameSiteMode.Lax,
+                    Expires = authResponse.ExpirationTime
+                });
+
+                Response.Cookies.Append("refreshToken", authResponse.RefreshToken ?? "", new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = true,
+                    SameSite = SameSiteMode.Lax,
+                    Expires = authResponse.RefreshTokenExpiration
+                });
 
                 return Ok(authResponse);
 
@@ -128,15 +160,22 @@ public class CuentaController : ControllerUtils
     /// <param name="tokenModel">Token antiguo y token de refresh</param>
     /// <returns>Authentication Response</returns>
     [HttpPost("generar-nuevo-token")]
-    public async Task<IActionResult> GenerateNewAccessToken(TokenModelInputDTO tokenModel)
+    public async Task<IActionResult> GenerateNewAccessToken()
     {
         var errors = StateValidation();
 
         if (errors is not null)
             return Problem("Invalid client request");
 
-        string? jwtToken = tokenModel.Token;
-        string? refreshToken = tokenModel.RefreshToken;
+        if (!Request.Cookies.TryGetValue("accessToken", out var jwtToken) || string.IsNullOrEmpty(jwtToken))
+        {
+            return Unauthorized(new { message = "Token is missing or invalid." });
+        }
+
+        if (!Request.Cookies.TryGetValue("refreshToken", out var refreshToken) || string.IsNullOrEmpty(refreshToken))
+        {
+            return Unauthorized(new { message = "Refresh token is missing or invalid." });
+        }
 
         ClaimsPrincipal principal = _jwtService.GetPrincipalFromJwtToken(jwtToken);
 
@@ -172,10 +211,13 @@ public class CuentaController : ControllerUtils
     {
         await _signInManager.SignOutAsync();
 
+        Response.Cookies.Delete("accessToken");
+        Response.Cookies.Delete("refreshToken");
+
         return NoContent();
     }
 
-    
+
 
     /// <summary>
     /// Revisa si un email ya esta registrado
