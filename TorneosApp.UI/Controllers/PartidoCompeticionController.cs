@@ -20,7 +20,7 @@ public class PartidoCompeticionController : ControllerUtils
     /// </summary>
     /// <param name="usuarioCompeticionInput">Competicion y usuario a consultar</param>
     /// <returns>Lista de partidos con predicciones del usuario</returns>
-    [HttpGet("obtener-por-competicion-usuario")]
+    [HttpPost("obtener-por-competicion-usuario")]
     public async Task<ActionResult<List<PartidoPrediccionesOutputDTO>>> ObtenerPorCompeticionUsuario(UsuarioCompeticionInputDTO usuarioCompeticionInput)
     {
         string? errors = StateValidation();

@@ -34,7 +34,7 @@ public class CompeticionController : ControllerUtils
     /// <param name="competicion">Codigo identificador de la competicion, este lo define segun el codigo del proveedor</param>
     /// <param name="season">Temporada correspondiente a la competicion, suele ser un año</param>
     /// <returns></returns>
-    [HttpGet("iniciar")]
+    [HttpPost("iniciar")]
     public async Task<ActionResult<ApiLocal>> Iniciar(ProveedorMarcadoresEnum proveedor, string competicion, string season)//1,2025 || 2013,2026
     {
         List<Usuario> usuarios = await _userManager.Users.ToListAsync();
@@ -48,7 +48,7 @@ public class CompeticionController : ControllerUtils
     /// <param name="competicion">Codigo identificador de la competicion, este lo define segun el codigo del proveedor</param>
     /// <param name="season">Temporada correspondiente a la competicion, suele ser un año</param>
     /// <returns></returns>
-    [HttpGet("actualizar")]
+    [HttpPost("actualizar")]
     public async Task<ActionResult<ApiLocal>> Actualizar(ProveedorMarcadoresEnum proveedor, string competicion, string season)//1,2025 || 2013,2026
     {
        return await _inicioCompeiticionService.Actualizar(proveedor,new Dictionary<string, string>{{"competicion",competicion},{"season",season}});
@@ -58,7 +58,7 @@ public class CompeticionController : ControllerUtils
     /// Metodo encargado de actualizar una competicion por Id
     /// </summary>
     /// <returns></returns>
-    [HttpGet("obtener-por-id")]
+    [HttpPost("obtener-por-id")]
     public async Task<ActionResult<Competicion?>> ObtenerPorId(CompeticionInputDTO competicionInput)
     {
         var errors = StateValidation();

@@ -22,7 +22,7 @@ public class UsuarioCompeticionController : ControllerUtils
     /// </summary>
     /// <param name="usuarioInput">Usuario a consultar</param>
     /// <returns>Lista de competiciones asociadas</returns>
-    [HttpGet("obtener-por-usuario")]
+    [HttpPost("obtener-por-usuario")]
     public async Task<ActionResult<List<UsuarioCompeticion>>> ObtenerPorUsuario(UsuarioInputDTO usuarioInput)
     {
         var errors = StateValidation();
@@ -39,7 +39,7 @@ public class UsuarioCompeticionController : ControllerUtils
     /// </summary>
     /// <param name="competicionInput">Competicion a consultar</param>
     /// <returns>Listado de usuarios asociados</returns>
-    [HttpGet("obtener-por-competicion")]
+    [HttpPost("obtener-por-competicion")]
     public async Task<ActionResult<List<UsuarioCompeticionOutputDTO>>> ObtenerPorCompeticion(CompeticionInputDTO competicionInput)
     {
         var errors = StateValidation();
