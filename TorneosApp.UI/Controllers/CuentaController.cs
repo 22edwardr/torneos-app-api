@@ -75,7 +75,7 @@ public class CuentaController : ControllerUtils
             {
                 HttpOnly = true,
                 Secure = true,
-                SameSite = SameSiteMode.Lax,
+                SameSite = SameSiteMode.None,
                 Expires = authResponse.ExpirationTime
             });
 
@@ -83,7 +83,7 @@ public class CuentaController : ControllerUtils
             {
                 HttpOnly = true,
                 Secure = true,
-                SameSite = SameSiteMode.Lax,
+                SameSite = SameSiteMode.None,
                 Expires = authResponse.RefreshTokenExpiration
             });
 
@@ -131,7 +131,7 @@ public class CuentaController : ControllerUtils
                 {
                     HttpOnly = true,
                     Secure = true,
-                    SameSite = SameSiteMode.Lax,
+                    SameSite = SameSiteMode.None,
                     Expires = authResponse.ExpirationTime
                 });
 
@@ -139,7 +139,7 @@ public class CuentaController : ControllerUtils
                 {
                     HttpOnly = true,
                     Secure = true,
-                    SameSite = SameSiteMode.Lax,
+                    SameSite = SameSiteMode.None,
                     Expires = authResponse.RefreshTokenExpiration
                 });
 
@@ -197,6 +197,22 @@ public class CuentaController : ControllerUtils
         user.RefreshTokenExpiration = authenticationResponse.RefreshTokenExpiration;
 
         await _userManager.UpdateAsync(user);
+
+        Response.Cookies.Append("accessToken", authenticationResponse.Token ?? "", new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = true,
+            SameSite = SameSiteMode.None,
+            Expires = authenticationResponse.ExpirationTime
+        });
+
+        Response.Cookies.Append("refreshToken", authenticationResponse.RefreshToken ?? "", new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = true,
+            SameSite = SameSiteMode.None,
+            Expires = authenticationResponse.RefreshTokenExpiration
+        });
 
         return Ok(authenticationResponse);
 
